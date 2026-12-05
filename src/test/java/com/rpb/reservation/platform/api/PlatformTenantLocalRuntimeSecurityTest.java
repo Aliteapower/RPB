@@ -2,17 +2,21 @@ package com.rpb.reservation.platform.api;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.rpb.reservation.appgate.api.AppGateApiErrorMapper;
 import com.rpb.reservation.appgate.application.AppGateDenialAuditService;
 import com.rpb.reservation.appgate.application.AppGateService;
+import com.rpb.reservation.platform.application.CkerpRegistrationService;
 import com.rpb.reservation.platform.application.PlatformOperatingEntity;
 import com.rpb.reservation.platform.application.PlatformStore;
 import com.rpb.reservation.platform.application.PlatformTenantAdminStoreAccess;
@@ -20,6 +24,8 @@ import com.rpb.reservation.platform.application.PlatformTenantListResult;
 import com.rpb.reservation.platform.application.PlatformTenantPage;
 import com.rpb.reservation.platform.application.PlatformTenant;
 import com.rpb.reservation.platform.application.PlatformTenantService;
+import com.rpb.reservation.platform.application.PlatformTenantServiceErrorCode;
+import com.rpb.reservation.platform.application.PlatformTenantServiceException;
 import com.rpb.reservation.platform.application.PlatformTenantStructureService;
 import com.rpb.reservation.platform.application.PlatformTenantStoreOption;
 import com.rpb.reservation.queuedisplay.application.CallScreenMediaContent;
@@ -74,10 +80,50 @@ class PlatformTenantLocalRuntimeSecurityTest {
     private PlatformTenantStructureService structureService;
 
     @MockBean
+    private CkerpRegistrationService ckerpRegistrationService;
+
+    @MockBean
     private AppGateService appGateService;
 
     @MockBean
     private AppGateDenialAuditService appGateDenialAuditService;
+
+    @Test
+    void localRuntimeAllowsCkerpRegistrationOnlyOnThePlatformTenantRoute() throws Exception {
+        var tenant = tenant(null);
+        when(tenantService.getTenant(TENANT_ID)).thenReturn(tenant);
+        when(ckerpRegistrationService.status(tenant)).thenReturn(new CkerpRegistrationService.Status(
+            CkerpRegistrationService.State.UNREGISTERED, tenant.tenantCode(), tenant.displayName()
+        ));
+        when(ckerpRegistrationService.register(tenant)).thenReturn(new CkerpRegistrationService.Status(
+            CkerpRegistrationService.State.REGISTERED, tenant.tenantCode(), tenant.displayName()
+        ));
+
+        String route = "/api/v1/platform/tenants/{tenantId}/ckerp-registration";
+        mockMvc.perform(get(route, TENANT_ID))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(jsonPath("$.state").value("UNREGISTERED"))
+            .andExpect(jsonPath("$.tenantCode").value(tenant.tenantCode()));
+        mockMvc.perform(put(route, TENANT_ID))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.state").value("REGISTERED"))
+            .andExpect(jsonPath("$.tenantCode").value(tenant.tenantCode()))
+            .andExpect(jsonPath("$.tenantName").value(tenant.displayName()));
+        verifyNoInteractions(appGateService, appGateDenialAuditService);
+    }
+
+    @Test
+    void nonexistentRpbTenantNeverReachesCkerp() throws Exception {
+        when(tenantService.getTenant(TENANT_ID)).thenThrow(
+            new PlatformTenantServiceException(PlatformTenantServiceErrorCode.TENANT_NOT_FOUND)
+        );
+
+        mockMvc.perform(put("/api/v1/platform/tenants/{tenantId}/ckerp-registration", TENANT_ID))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.error.code").value("TENANT_NOT_FOUND"));
+        verifyNoInteractions(ckerpRegistrationService);
+    }
 
     @Test
     void localRuntimeAllowsPlatformTenantApiWhenConfiguredActorIsPlatformAdmin() throws Exception {

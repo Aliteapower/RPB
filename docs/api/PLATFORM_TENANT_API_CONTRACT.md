@@ -19,6 +19,22 @@ Rules:
 - When `rpb.host-prefix.base-host` is configured, active tenant and store host aliases also persist a `public_host_bindings` row with the full hostname and `tls_status = pending`. Inactive, archived, or deleted aliases archive their public host binding.
 - `V040__public_host_bindings.sql` creates the public hostname / TLS coverage status table used by the SAN certificate automation. The application stores status only; certificate files and private keys remain outside the business database.
 
+## CKERP tenant registration
+
+`GET /api/v1/platform/tenants/{tenantId}/ckerp-registration` reads the registration from CKERP. It returns `{"state":"UNREGISTERED","tenantCode":"80000001","tenantName":"Test tenant"}` when CKERP confirms that the tenant has no registration. `PUT` on the same path registers the tenant and returns the same fields with `state: "REGISTERED"`. Both methods use the existing platform admin role and `platform.tenant.manage` permission, with a non-cacheable success response.
+
+PUT requires no request body. RPB reads the original UUID, numeric tenant code and display name from the tenant record. The same identity can be submitted again safely. CKERP retains the registered name and rejects conflicting identity data. Registration creates no RPB pricing, subscription, payment, store entitlement or product entry, and creates no CKERP entitlement.
+
+The bridge is disabled by default. Configure `RPB_CKERP_REGISTRATION_BASE_URL` with the CKERP origin and `RPB_CKERP_REGISTRATION_TOKEN` with the dedicated server-side credential. The bridge accepts HTTPS, or HTTP over loopback for local testing.
+
+| HTTP | Error code | Condition |
+| --- | --- | --- |
+| 404 | `TENANT_NOT_FOUND` | The RPB tenant does not exist |
+| 422 | `CKERP_REGISTRATION_INVALID` | The tenant cannot be registered with its stored identity |
+| 409 | `CKERP_REGISTRATION_CONFLICT` | CKERP rejected a conflicting tenant identity |
+| 503 | `CKERP_REGISTRATION_DISABLED` | Neither bridge setting has been configured |
+| 502 | `CKERP_REGISTRATION_UNAVAILABLE` | Incomplete configuration, CKERP failure or unexpected bridge response |
+
 ## Operating Entities
 
 Operating entities model separate business operators inside one management tenant. They are platform-managed; tenant admins cannot create or edit them.
