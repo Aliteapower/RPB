@@ -687,6 +687,19 @@ export const enSG = {
         kicker: 'Platform',
         backToList: 'Back to list'
       },
+      ckerpRegistration: {
+        title: 'CKERP registration only · No billing',
+        description: 'Keeps the RPB tenant code. Manage access and billing in CKERP.',
+        unregistered: 'Pending registration',
+        registered: 'Received by CKERP',
+        tenantIdentity: '{name} · Tenant code {code}',
+        register: 'Register with CKERP',
+        retryCheck: 'Check again',
+        retryRegistration: 'Retry registration',
+        unavailable: 'Could not confirm the CKERP registration. Try again.',
+        conflict: 'This tenant code is already linked to another tenant in CKERP. Check the details and try again.',
+        invalid: 'This tenant cannot be registered with CKERP. Check its tenant code and status.'
+      },
       form: {
         basicInfo: 'Basic information',
         contactInfo: 'Contact information',

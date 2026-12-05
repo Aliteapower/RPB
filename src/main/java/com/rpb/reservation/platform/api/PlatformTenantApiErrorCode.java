@@ -13,6 +13,10 @@ public enum PlatformTenantApiErrorCode {
     TENANT_CODE_CONFLICT(HttpStatus.CONFLICT, "platform.tenants.tenant_code_conflict"),
     OPERATING_ENTITY_CODE_CONFLICT(HttpStatus.CONFLICT, "platform.tenants.operating_entity_code_conflict"),
     STORE_CODE_CONFLICT(HttpStatus.CONFLICT, "platform.tenants.store_code_conflict"),
+    CKERP_REGISTRATION_DISABLED(HttpStatus.SERVICE_UNAVAILABLE, "platform.tenants.ckerp_registration_disabled"),
+    CKERP_REGISTRATION_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "platform.tenants.ckerp_registration_unavailable"),
+    CKERP_REGISTRATION_CONFLICT(HttpStatus.CONFLICT, "platform.tenants.ckerp_registration_conflict"),
+    CKERP_REGISTRATION_INVALID(HttpStatus.UNPROCESSABLE_ENTITY, "platform.tenants.ckerp_registration_invalid"),
     PERSISTENCE_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "platform.tenants.persistence_error"),
     AUDIT_WRITE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "platform.tenants.audit_write_failed");
 

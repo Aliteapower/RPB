@@ -1,5 +1,6 @@
 package com.rpb.reservation.platform.api;
 
+import com.rpb.reservation.platform.application.CkerpRegistrationService;
 import com.rpb.reservation.platform.application.PlatformTenant;
 import com.rpb.reservation.platform.application.PlatformOperatingEntity;
 import com.rpb.reservation.platform.application.PlatformOperatingEntityMutationCommand;
@@ -18,6 +19,7 @@ import com.rpb.reservation.walkin.api.CurrentActor;
 import com.rpb.reservation.walkin.api.CurrentActorProvider;
 import java.util.UUID;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -41,15 +44,18 @@ public class PlatformTenantController {
 
     private final PlatformTenantService tenantService;
     private final PlatformTenantStructureService structureService;
+    private final CkerpRegistrationService ckerpRegistrationService;
     private final CurrentActorProvider currentActorProvider;
 
     public PlatformTenantController(
         PlatformTenantService tenantService,
         PlatformTenantStructureService structureService,
+        CkerpRegistrationService ckerpRegistrationService,
         CurrentActorProvider currentActorProvider
     ) {
         this.tenantService = tenantService;
         this.structureService = structureService;
+        this.ckerpRegistrationService = ckerpRegistrationService;
         this.currentActorProvider = currentActorProvider;
     }
 
@@ -71,6 +77,22 @@ public class PlatformTenantController {
     public ResponseEntity<PlatformTenantResponse> getTenant(@PathVariable UUID tenantId) {
         requirePlatformAdmin();
         return ResponseEntity.ok(PlatformTenantResponse.from(tenantService.getTenant(tenantId)));
+    }
+
+    @GetMapping("/{tenantId}/ckerp-registration")
+    public ResponseEntity<PlatformCkerpRegistrationResponse> ckerpRegistration(@PathVariable UUID tenantId) {
+        requirePlatformAdmin();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+            PlatformCkerpRegistrationResponse.from(ckerpRegistrationService.status(tenantService.getTenant(tenantId)))
+        );
+    }
+
+    @PutMapping("/{tenantId}/ckerp-registration")
+    public ResponseEntity<PlatformCkerpRegistrationResponse> registerWithCkerp(@PathVariable UUID tenantId) {
+        requirePlatformAdmin();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+            PlatformCkerpRegistrationResponse.from(ckerpRegistrationService.register(tenantService.getTenant(tenantId)))
+        );
     }
 
     @GetMapping("/{tenantId}/admin-store-access")

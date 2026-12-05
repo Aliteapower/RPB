@@ -222,6 +222,8 @@ public class LocalRuntimeSecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/api/v1/platform/tenants").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/platform/tenants/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/platform/tenants/*/admin-store-access").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/platform/tenants/*/ckerp-registration").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/platform/tenants/*/ckerp-registration").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/platform/tenants/*/operating-entities").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/platform/tenants/*/operating-entities").permitAll()
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/platform/tenants/*/operating-entities/*").permitAll()

@@ -28,6 +28,7 @@ import {
   type PlatformStoreMutation
 } from '../api/platformApi'
 import PlatformAdminNav from '../components/platform/PlatformAdminNav.vue'
+import PlatformCkerpRegistrationPanel from '../components/platform/PlatformCkerpRegistrationPanel.vue'
 import PlatformTenantForm from '../components/platform/PlatformTenantForm.vue'
 import PlatformTenantStructurePanel from '../components/platform/PlatformTenantStructurePanel.vue'
 import type {
@@ -401,8 +402,14 @@ function apiErrorText(error: unknown): string {
       <p v-if="errorText" class="error-banner" role="alert">{{ errorText }}</p>
       <p v-if="loading" class="loading-line">{{ $t('common.actions.loading') }}</p>
 
+      <PlatformCkerpRegistrationPanel
+        v-if="!loading && mode === 'edit' && form.id === tenantId && tenantId"
+        :key="tenantId"
+        :tenant-id="tenantId"
+      />
+
       <PlatformTenantForm
-        v-else
+        v-if="!loading"
         :mode="mode"
         :form="form"
         :status-options="statusOptions"

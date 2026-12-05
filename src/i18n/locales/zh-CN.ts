@@ -687,6 +687,19 @@ export const zhCN = {
         kicker: '平台',
         backToList: '返回列表'
       },
+      ckerpRegistration: {
+        title: 'CKERP 只登记、不计费',
+        description: '沿用 RPB 租户代码。各端开通和计费由 CKERP 平台管理。',
+        unregistered: '待登记',
+        registered: 'CKERP 已接收',
+        tenantIdentity: '{name} · 租户代码 {code}',
+        register: '登记到 CKERP',
+        retryCheck: '重新查询',
+        retryRegistration: '重试登记',
+        unavailable: '暂时无法确认 CKERP 登记结果，请重试。',
+        conflict: 'CKERP 中的同一租户代码已关联其他租户，请核对后重新查询。',
+        invalid: '当前租户资料不符合 CKERP 登记要求，请核对租户代码和状态。'
+      },
       form: {
         basicInfo: '基础信息',
         contactInfo: '联系方式',
