@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {ImageUploadError} from '../utils/imageUpload'
 import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -27,6 +28,7 @@ import {
   type PlatformStoreMutation
 } from '../api/platformApi'
 import PlatformAdminNav from '../components/platform/PlatformAdminNav.vue'
+import PlatformCkerpRegistrationPanel from '../components/platform/PlatformCkerpRegistrationPanel.vue'
 import PlatformTenantForm from '../components/platform/PlatformTenantForm.vue'
 import PlatformTenantStructurePanel from '../components/platform/PlatformTenantStructurePanel.vue'
 import type {
@@ -358,6 +360,7 @@ function normalizeCreateOnboardingMode(value: unknown): PlatformTenantOnboarding
 }
 
 function apiErrorText(error: unknown): string {
+  if (error instanceof ImageUploadError) return error.message
   if (!(error instanceof PlatformApiError)) {
     return t('platform.tenants.errors.operationFailed')
   }
@@ -399,8 +402,14 @@ function apiErrorText(error: unknown): string {
       <p v-if="errorText" class="error-banner" role="alert">{{ errorText }}</p>
       <p v-if="loading" class="loading-line">{{ $t('common.actions.loading') }}</p>
 
+      <PlatformCkerpRegistrationPanel
+        v-if="!loading && mode === 'edit' && form.id === tenantId && tenantId"
+        :key="tenantId"
+        :tenant-id="tenantId"
+      />
+
       <PlatformTenantForm
-        v-else
+        v-if="!loading"
         :mode="mode"
         :form="form"
         :status-options="statusOptions"

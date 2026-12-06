@@ -1,3 +1,4 @@
+import {prepareImageFormData} from '../utils/imageUpload'
 export interface PlatformTenant {
   id: string
   tenantCode: string
@@ -30,6 +31,12 @@ export type TenantListStatus = 'all' | 'active' | 'deleted'
 export type PlatformTenantOnboardingMode = 'single_store' | 'group_multi_store'
 export type PlatformOperatingEntityStatus = 'active' | 'inactive'
 export type PlatformStoreStatus = 'created' | 'active' | 'inactive'
+
+export interface PlatformCkerpTenantRegistration {
+  state: 'UNREGISTERED' | 'REGISTERED'
+  tenantCode: string
+  tenantName: string
+}
 
 export interface PlatformOperatingEntity {
   id: string
@@ -180,6 +187,7 @@ export class PlatformApiError extends Error {
 }
 
 type PlatformFetcher = typeof fetch
+type PlatformJsonMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 interface TextResponse {
   readonly ok: boolean
@@ -205,6 +213,13 @@ export async function getTenant(
     method: 'GET',
     fetcher
   })
+}
+
+export async function requestCkerpTenantRegistration(
+  tenantId: string,
+  method: 'GET' | 'PUT'
+): Promise<PlatformCkerpTenantRegistration> {
+  return requestJson(`/api/v1/platform/tenants/${encodeURIComponent(tenantId)}/ckerp-registration`, { method })
 }
 
 export async function getTenantAdminStoreAccess(
@@ -399,7 +414,7 @@ function setNumberParam(params: URLSearchParams, key: string, value: number | un
 async function requestJson<T>(
   endpoint: string,
   options: {
-    method: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+    method: PlatformJsonMethod
     body?: unknown
     fetcher?: PlatformFetcher
   }
@@ -431,6 +446,7 @@ async function requestForm<T>(
     fetcher?: PlatformFetcher
   }
 ): Promise<T> {
+  options = {...options, body: await prepareImageFormData(options.body)}
   let response: TextResponse
 
   try {
@@ -453,7 +469,7 @@ async function requestForm<T>(
 async function sendRequest(
   endpoint: string,
   options: {
-    method: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+    method: PlatformJsonMethod
     body?: unknown
     fetcher?: PlatformFetcher
   }
@@ -519,7 +535,7 @@ function resolveFetch(): PlatformFetcher | undefined {
 function xhrRequest(
   endpoint: string,
   options: {
-    method: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+    method: PlatformJsonMethod
     headers: Record<string, string>
     body?: string | FormData
   }
